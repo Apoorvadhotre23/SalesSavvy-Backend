@@ -313,9 +313,10 @@ public class PaymentService {
         // Update SaleSavvy order status
         order.setPaymentStatus(PaymentStatus.SUCCESS);
         order.setStatus(OrderStatus.SUCCESS);
+        
 
         // Save Razorpay payment ID
-        // We will add a separate database field for this later if needed.
+        order.setRazorpayPaymentId(razorpayPaymentId);
 
         ordersRepository.save(order);
 

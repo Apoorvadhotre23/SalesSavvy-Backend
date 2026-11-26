@@ -1,15 +1,19 @@
 package com.example.demo.service;
 
 import java.math.BigDecimal;
+
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.dto.OrderItemSummaryDTO;
+import com.example.demo.dto.OrderSummaryDTO;
 import com.example.demo.entity.CartItems;
 import com.example.demo.entity.OrderItems;
 import com.example.demo.entity.Orders;
+import com.example.demo.entity.ProductImages;
 import com.example.demo.entity.Products;
 import com.example.demo.entity.Users;
 import com.example.demo.enums.OrderStatus;
@@ -17,17 +21,22 @@ import com.example.demo.enums.PaymentStatus;
 import com.example.demo.repository.CartRepository;
 import com.example.demo.repository.OrderItemsRepository;
 import com.example.demo.repository.OrdersRepository;
+import com.example.demo.repository.ProductImagesRepository;
 import com.example.demo.repository.ProductsRepository;
 import com.example.demo.repository.UserRepository;
+
 
 @Service
 public class OrderService {
 	
+	
+
 	    private final CartRepository cartRepository;
 	    private final OrdersRepository ordersRepository;
 	    private final OrderItemsRepository orderItemsRepository;
 	    private final ProductsRepository productsRepository;
 	    private final UserRepository userRepository;
+	    private final ProductImagesRepository productImagesRepository;
 	    
 
 	    public OrderService(
@@ -35,13 +44,15 @@ public class OrderService {
 	            OrdersRepository ordersRepository,
 	            OrderItemsRepository orderItemsRepository,
 	            ProductsRepository productsRepository,
-	            UserRepository userRepository) {
+	            UserRepository userRepository,
+	            ProductImagesRepository productImagesRepository) {
 
 	        this.cartRepository = cartRepository;
 	        this.ordersRepository = ordersRepository;
 	        this.orderItemsRepository = orderItemsRepository;
 	        this.productsRepository = productsRepository;
 	        this.userRepository = userRepository;
+	        this.productImagesRepository = productImagesRepository;
 	    }
 
 	    @Transactional
@@ -137,5 +148,55 @@ public class OrderService {
 
 	        
 	    	return order;
+	    }
+	    
+	    
+	    // Order summary 
+	    
+	  
+	    @Transactional(readOnly = true)
+	    public List<OrderSummaryDTO> getMyOrders(int userId) {
+
+	        List<Orders> orders =
+	                ordersRepository.findByUser_UserIdOrderByCreatedAtDesc(userId);
+
+	        return orders.stream()
+	                .map(order -> {
+	                    List<OrderItemSummaryDTO> items =
+	                            orderItemsRepository
+	                                    .findByOrder_OrderId(order.getOrderId())
+	                                    .stream()
+	                                    .map(orderItem -> {
+	                                        Products product = orderItem.getProduct();
+
+	                                        List<ProductImages> images =
+	                                                productImagesRepository.findByProduct_ProductId(
+	                                                        product.getProductId());
+
+	                                        String imageUrl = images.isEmpty()
+	                                                ? null
+	                                                : images.get(0).getImageUrl();
+
+	                                        return new OrderItemSummaryDTO(
+	                                                product.getProductId(),
+	                                                product.getName(),
+	                                                orderItem.getQuantity(),
+	                                                orderItem.getPricePerUnit(),
+	                                                orderItem.getTotalPrice(),
+	                                                imageUrl
+	                                        );
+	                                    })
+	                                    .toList();
+
+	                    return new OrderSummaryDTO(
+	                            order.getOrderId(),
+	                            order.getTotalAmount(),
+	                            order.getStatus(),
+	                            order.getPaymentStatus(),
+	                            order.getPaymentMethod(),
+	                            items
+	                    );
+	                })
+	                .toList();
 	    }
 }

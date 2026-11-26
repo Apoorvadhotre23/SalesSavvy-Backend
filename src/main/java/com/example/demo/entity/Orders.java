@@ -70,8 +70,24 @@ public class Orders {
     @Column(name = "razorpay_order_id", length = 100)
     private String razorpayOrderId;
 
+    @Column(name = "razorpay_payment_id", length = 100)
+    private String razorpayPaymentId;
 
-    // Default constructor
+    public String getRazorpayPaymentId() {
+		return razorpayPaymentId;
+	}
+
+
+
+
+	public void setRazorpayPaymentId(String razorpayPaymentId) {
+		this.razorpayPaymentId = razorpayPaymentId;
+	}
+
+
+
+
+	// Default constructor
     public Orders() {
     }
     

@@ -1,10 +1,13 @@
 
 package com.example.demo.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.dto.OrderRequestDTO;
+import com.example.demo.dto.OrderSummaryDTO;
 import com.example.demo.entity.Orders;
 import com.example.demo.entity.Users;
 import com.example.demo.service.OrderService;
@@ -54,5 +57,21 @@ public class OrderController {
 
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+    
+    @GetMapping("/my-orders")
+    public ResponseEntity<?> getMyOrders(HttpServletRequest httpRequest) {
+
+        Users user = (Users) httpRequest.getAttribute("authenticatedUser");
+
+        if (user == null) {
+            return ResponseEntity.status(401)
+                    .body("User not authenticated");
+        }
+
+        List<OrderSummaryDTO> orders =
+                orderService.getMyOrders(user.getUserId());
+
+        return ResponseEntity.ok(orders);
     }
 }

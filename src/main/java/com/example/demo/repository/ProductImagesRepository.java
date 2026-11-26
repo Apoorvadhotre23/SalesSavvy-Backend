@@ -10,5 +10,5 @@ import com.example.demo.entity.ProductImages;
 @Repository
 public interface ProductImagesRepository extends JpaRepository<ProductImages, Integer>{
 
-	List<ProductImages> findByProduct_productId(Integer productId);
+	 List<ProductImages> findByProduct_ProductId(int productId);
 }

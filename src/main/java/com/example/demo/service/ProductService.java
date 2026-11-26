@@ -44,7 +44,7 @@ public class ProductService {
 	}
 	
 	public List<String> getProductImage(Integer productId) {
-		List<ProductImages> productImgaes =  productImagesRepository.findByProduct_productId(productId);
+		List<ProductImages> productImgaes =  productImagesRepository.findByProduct_ProductId(productId);
 		List<String> imageUrls = new ArrayList<>();
 		
 		for (ProductImages image : productImgaes) {

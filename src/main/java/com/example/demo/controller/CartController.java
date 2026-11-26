@@ -122,7 +122,7 @@ public ResponseEntity<?> getCartItems(HttpServletRequest request) {
         cartDetails.put("quantity", item.getQuantity());
         cartDetails.put("stock", product.getStock());
         
-        List<ProductImages> images =productImagesRepository.findByProduct_productId( product.getProductId());
+        List<ProductImages> images =productImagesRepository.findByProduct_ProductId( product.getProductId());
 
         String imageUrl = images.isEmpty()? null: images.get(0).getImageUrl();
 
