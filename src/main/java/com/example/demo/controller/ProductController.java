@@ -9,11 +9,16 @@ import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.dto.ProductCreateDTO;
 import com.example.demo.entity.Products;
+import com.example.demo.entity.Role;
 import com.example.demo.entity.Users;
 import com.example.demo.service.ProductService;
 
@@ -164,6 +169,77 @@ public ResponseEntity<?> searchProducts(
     return ResponseEntity.ok(Map.of("products", productList));
 }
 
+
+
+// Product creation 
+@PostMapping
+public ResponseEntity<?> createProduct(
+        @RequestBody ProductCreateDTO dto,
+        HttpServletRequest request) {
+
+    Users authenticatedUser =
+            (Users) request.getAttribute("authenticatedUser");
+
+    if (authenticatedUser == null) {
+        return ResponseEntity.status(401)
+                .body(Map.of("error", "Please login first"));
+    }
+
+    if (authenticatedUser.getRole() != Role.ADMIN) {
+        return ResponseEntity.status(403)
+                .body(Map.of("error", "Only admins can add products"));
+    }
+
+    try {
+        Products savedProduct = productService.createProduct(dto);
+
+        return ResponseEntity.status(201).body(Map.of(
+                "message", "Product created successfully",
+                "productId", savedProduct.getProductId(),
+                "name", savedProduct.getName()
+        ));
+
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", e.getMessage()));
+    }
+}
+
+// Product updation 
+@PutMapping("/{productId}")
+public ResponseEntity<?> updateProduct(
+        @PathVariable Integer productId,
+        @RequestBody ProductCreateDTO dto,
+        HttpServletRequest request) {
+
+    Users authenticatedUser =
+            (Users) request.getAttribute("authenticatedUser");
+
+    if (authenticatedUser == null) {
+        return ResponseEntity.status(401)
+                .body(Map.of("error", "Please login first"));
+    }
+
+    if (authenticatedUser.getRole() != Role.ADMIN) {
+        return ResponseEntity.status(403)
+                .body(Map.of("error", "Only admins can update products"));
+    }
+
+    try {
+        Products updatedProduct =
+                productService.updateProduct(productId, dto);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Product updated successfully",
+                "productId", updatedProduct.getProductId(),
+                "name", updatedProduct.getName()
+        ));
+
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("error", e.getMessage()));
+    }
+}
 }
 
 

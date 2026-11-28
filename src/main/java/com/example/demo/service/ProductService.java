@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.ProductCreateDTO;
 import com.example.demo.entity.Categories;
 import com.example.demo.entity.ProductImages;
 import com.example.demo.entity.Products;
@@ -82,6 +83,107 @@ public class ProductService {
 		}
 
 		return productsRepository.searchProducts(searchText);
+	}
+	
+	// Product adding 
+	public Products createProduct(ProductCreateDTO dto) {
+
+	    if (dto.name() == null || dto.name().trim().isEmpty()) {
+	        throw new IllegalArgumentException("Product name is required");
+	    }
+
+	    if (dto.price() == null || dto.price().signum() <= 0) {
+	        throw new IllegalArgumentException("Price must be greater than zero");
+	    }
+
+	    if (dto.stock() < 0) {
+	        throw new IllegalArgumentException("Stock cannot be negative");
+	    }
+
+	    if (dto.categoryId() == null) {
+	        throw new IllegalArgumentException("Category is required");
+	    }
+
+	    Categories category = categoriesRepository.findById(dto.categoryId())
+	            .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+
+	    Products product = new Products(
+	            dto.name().trim(),
+	            dto.description(),
+	            dto.price(),
+	            dto.stock(),
+	            category
+	    );
+
+	    // Save the product first so it has a product ID
+	    Products savedProduct = productsRepository.save(product);
+
+	    // Save each image URL as a separate row
+	    if (dto.imageUrls() != null) {
+	        for (String imageUrl : dto.imageUrls()) {
+	            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+	                ProductImages productImage =
+	                        new ProductImages(savedProduct, imageUrl.trim());
+
+	                productImagesRepository.save(productImage);
+	            }
+	        }
+	    }
+
+	    return savedProduct;
+	}
+	
+	// Product Update
+	
+	public Products updateProduct(Integer productId, ProductCreateDTO dto) {
+
+	    Products product = productsRepository.findById(productId)
+	            .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+	    if (dto.name() == null || dto.name().trim().isEmpty()) {
+	        throw new IllegalArgumentException("Product name is required");
+	    }
+
+	    if (dto.price() == null || dto.price().signum() <= 0) {
+	        throw new IllegalArgumentException("Price must be greater than zero");
+	    }
+
+	    if (dto.stock() < 0) {
+	        throw new IllegalArgumentException("Stock cannot be negative");
+	    }
+
+	    if (dto.categoryId() == null) {
+	        throw new IllegalArgumentException("Category is required");
+	    }
+
+	    Categories category = categoriesRepository.findById(dto.categoryId())
+	            .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+
+	    product.setName(dto.name().trim());
+	    product.setDescription(dto.description());
+	    product.setPrice(dto.price());
+	    product.setStock(dto.stock());
+	    product.setCategory(category);
+
+	    Products updatedProduct = productsRepository.save(product);
+
+	    // Replace images only when imageUrls was included in the request
+	    if (dto.imageUrls() != null) {
+	        List<ProductImages> existingImages =
+	                productImagesRepository.findByProduct_ProductId(productId);
+
+	        productImagesRepository.deleteAll(existingImages);
+
+	        for (String imageUrl : dto.imageUrls()) {
+	            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+	                productImagesRepository.save(
+	                        new ProductImages(updatedProduct, imageUrl.trim())
+	                );
+	            }
+	        }
+	    }
+
+	    return updatedProduct;
 	}
 
 }
