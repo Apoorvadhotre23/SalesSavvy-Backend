@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.dto.ProductCreateDTO;
 import com.example.demo.entity.Categories;
@@ -186,4 +187,18 @@ public class ProductService {
 	    return updatedProduct;
 	}
 
+	
+	@Transactional
+	public void deleteProduct(Integer productId) {
+
+	    Products product = productsRepository.findById(productId)
+	            .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+	    List<ProductImages> images =
+	            productImagesRepository.findByProduct_ProductId(productId);
+
+	    productImagesRepository.deleteAll(images);
+
+	    productsRepository.delete(product);
+	}
 }

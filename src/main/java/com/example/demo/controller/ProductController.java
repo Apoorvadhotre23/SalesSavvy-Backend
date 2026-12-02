@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -240,6 +241,46 @@ public ResponseEntity<?> updateProduct(
                 .body(Map.of("error", e.getMessage()));
     }
 }
+
+
+
+
+// delete operation
+
+@DeleteMapping("/{productId}")
+public ResponseEntity<?> deleteProduct(
+        @PathVariable Integer productId,
+        HttpServletRequest request) {
+
+    Users authenticatedUser =
+            (Users) request.getAttribute("authenticatedUser");
+
+    if (authenticatedUser == null) {
+        return ResponseEntity.status(401)
+                .body(Map.of("error", "Please login first"));
+    }
+
+    if (authenticatedUser.getRole() != Role.ADMIN) {
+        return ResponseEntity.status(403)
+                .body(Map.of("error", "Only admins can delete products"));
+    }
+
+    try {
+        productService.deleteProduct(productId);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Product deleted successfully",
+                "productId", productId
+        ));
+
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.status(404)
+                .body(Map.of("error", e.getMessage()));
+    }
+}
+
+
+
 }
 
 
