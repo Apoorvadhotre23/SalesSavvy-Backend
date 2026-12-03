@@ -35,54 +35,68 @@ public class ProductController {
 		this.productService =  productService;
 	}
 
-	@GetMapping
-	public ResponseEntity<Map<String, Object>> getProducts(@RequestParam String category, HttpServletRequest request) {
-	 try {	
-		Users authenticatedUser = (Users) request.getAttribute("authenticatedUser");
-		if(authenticatedUser == null) {
-			return ResponseEntity.status(401).body(Map.of("Error", "Unauthorized Access"));
-		}
-		
-		// get data from service
-		List<Products> products  = productService.getProductsCategory(category);
-		
-		// Creating response Map
-		Map<String, Object> response = new HashMap<>();
-		
-		// Creating user Map
-		Map<String, String> userInfo = new HashMap<>();
-		userInfo.put("name", authenticatedUser.getUsername());
-		userInfo.put("role", authenticatedUser.getRole().name());
-		
-		// Adding user info in response Map
-		response.put("user", userInfo);
-		
-		// Creating product info map
-		List<Map<String, Object>> productList = new ArrayList<>();
-		
-		for (Products product : products) {
-			Map<String, Object> productDetails = new HashMap<>();
-			productDetails.put("productId", product.getProductId());
-			productDetails.put("name", product.getName());
-			productDetails.put("price", product.getPrice());
-			productDetails.put("description", product.getDescription());
-			productDetails.put("stock", product.getStock());
-			
-			List<String> images = productService.getProductImage(product.getProductId());
-			
-			productDetails.put("image", images);
-			
-			productList.add(productDetails);
-		}
-		
-		response.put("products", productList);
-		
-		return ResponseEntity.ok(response);
-		
-	    }catch(Exception e) {
-	    	return ResponseEntity.badRequest().body(Map.of("Error", e.getMessage()));
-	   }
-	}
+
+
+@GetMapping
+public ResponseEntity<Map<String, Object>> getProducts(
+        @RequestParam String category,
+        HttpServletRequest request) {
+
+    try {
+        Users authenticatedUser =
+                (Users) request.getAttribute("authenticatedUser");
+
+        if (authenticatedUser == null) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("Error", "Unauthorized Access"));
+        }
+
+        // Fetch products
+        List<Products> products =
+                productService.getProductsCategory(category);
+
+        Map<String, Object> response = new HashMap<>();
+
+        // User information
+        Map<String, String> userInfo = new HashMap<>();
+        userInfo.put("name", authenticatedUser.getUsername());
+        userInfo.put("role", authenticatedUser.getRole().name());
+
+        response.put("user", userInfo);
+
+        // Product information
+        List<Map<String, Object>> productList = new ArrayList<>();
+
+        for (Products product : products) {
+
+            Map<String, Object> productDetails = new HashMap<>();
+
+            productDetails.put("productId", product.getProductId());
+            productDetails.put("name", product.getName());
+            productDetails.put("price", product.getPrice());
+            productDetails.put("description", product.getDescription());
+            productDetails.put("stock", product.getStock());
+
+            // Fetch images for each product
+            List<String> images =
+                    productService.getProductImage(product.getProductId());
+
+            productDetails.put("image", images);
+
+            productList.add(productDetails);
+        }
+
+        response.put("products", productList);
+
+        return ResponseEntity.ok(response);
+
+    } catch (Exception e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("Error", e.getMessage()));
+    }
+}
+
+	
 	
 	
 	

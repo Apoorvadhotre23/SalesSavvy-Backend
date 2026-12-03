@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.util.ArrayList;
+
+
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +16,8 @@ import com.example.demo.entity.Products;
 import com.example.demo.repository.CategoriesRepository;
 import com.example.demo.repository.ProductImagesRepository;
 import com.example.demo.repository.ProductsRepository;
+
+
 
 @Service
 public class ProductService {
@@ -55,6 +59,8 @@ public class ProductService {
 		return imageUrls;
 	}
 
+	// Products Images
+	
 	
 	public Optional<Products> getProductById(Integer productId) {
 	    return productsRepository.findById(productId);
