@@ -24,6 +24,7 @@ import com.example.demo.entity.Users;
 import com.example.demo.service.ProductService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Page;
 
 @RestController
 @RequestMapping("/api/products")
@@ -293,6 +294,75 @@ public ResponseEntity<?> deleteProduct(
     }
 }
 
+
+// Paginantion method 
+
+@GetMapping("/paged")
+public ResponseEntity<Map<String, Object>> getProductsWithPagination(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size,
+        HttpServletRequest request) {
+
+    try {
+        Users authenticatedUser =
+                (Users) request.getAttribute("authenticatedUser");
+
+        if (authenticatedUser == null) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("Error", "Unauthorized Access"));
+        }
+
+        if (authenticatedUser.getRole() != Role.ADMIN) {
+            return ResponseEntity.status(403)
+                    .body(Map.of("Error", "Access Denied"));
+        }
+
+        Page<Products> productPage =
+                productService.getProductsPage(page, size);
+
+        List<Map<String, Object>> productList = new ArrayList<>();
+        Map<Integer, List<String>> imagesMap =
+                productService.getProductImagesForProducts(
+                        productPage.getContent()
+                );
+
+        for (Products product : productPage.getContent()) {
+
+            Map<String, Object> productDetails = new HashMap<>();
+
+            productDetails.put("productId", product.getProductId());
+            productDetails.put("name", product.getName());
+            productDetails.put("price", product.getPrice());
+            productDetails.put("description", product.getDescription());
+            productDetails.put("stock", product.getStock());
+
+            List<String> images =
+                    imagesMap.getOrDefault(
+                            product.getProductId(),
+                            new ArrayList<>()
+                    );
+
+            productDetails.put("image", images);
+
+            productList.add(productDetails);
+        }
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("products", productList);
+        response.put("currentPage", productPage.getNumber());
+        response.put("totalPages", productPage.getTotalPages());
+        response.put("totalItems", productPage.getTotalElements());
+        response.put("pageSize", productPage.getSize());
+        response.put("lastPage", productPage.isLast());
+
+        return ResponseEntity.ok(response);
+
+    } catch (Exception e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("Error", e.getMessage()));
+    }
+}
 
 
 }

@@ -3,6 +3,7 @@ package com.example.demo.service;
 import java.util.ArrayList;
 
 
+
 import java.util.List;
 import java.util.Optional;
 
@@ -17,7 +18,11 @@ import com.example.demo.repository.CategoriesRepository;
 import com.example.demo.repository.ProductImagesRepository;
 import com.example.demo.repository.ProductsRepository;
 
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -206,5 +211,47 @@ public class ProductService {
 	    productImagesRepository.deleteAll(images);
 
 	    productsRepository.delete(product);
+	}
+	
+	
+	// Paginantion
+	
+	public Page<Products> getProductsPage(int page, int size) {
+
+	    Pageable pageable = PageRequest.of(page, size);
+
+	    return productsRepository.findAll(pageable);
+	}
+	
+	
+	public Map<Integer, List<String>> getProductImagesForProducts(
+	        List<Products> products) {
+
+	    // Store all product IDs
+	    List<Integer> productIds = new ArrayList<>();
+
+	    for (Products product : products) {
+	        productIds.add(product.getProductId());
+	    }
+
+	    // Fetch images for all products in one query
+	    List<ProductImages> images =
+	            productImagesRepository.findByProduct_ProductIdIn(productIds);
+
+	    // Store images product-wise
+	    Map<Integer, List<String>> imagesMap = new HashMap<>();
+
+	    for (ProductImages image : images) {
+
+	        Integer productId = image.getProduct().getProductId();
+
+	        if (!imagesMap.containsKey(productId)) {
+	            imagesMap.put(productId, new ArrayList<>());
+	        }
+
+	        imagesMap.get(productId).add(image.getImageUrl());
+	    }
+
+	    return imagesMap;
 	}
 }
